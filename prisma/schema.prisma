@@ -1,0 +1,55 @@
+// prisma/schema.prisma
+// Defines the database schema for the stock management dashboard.
+// Uses PostgreSQL as the database provider.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  admin
+  operator
+}
+
+enum TipeTransaksi {
+  masuk
+  keluar
+}
+
+model User {
+  id         String      @id @default(cuid())
+  name       String
+  username   String      @unique
+  password   String
+  role       Role        @default(operator)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  transaksi  Transaksi[]
+}
+
+model Barang {
+  id        String      @id @default(cuid())
+  nama      String
+  kode      String      @unique
+  stok      Int         @default(0)
+  lokasiRak String
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  transaksi Transaksi[]
+}
+
+model Transaksi {
+  id             String        @id @default(cuid())
+  idBarang       String
+  idUser         String
+  tanggal        DateTime      @default(now())
+  tipeTransaksi  TipeTransaksi
+  jumlah         Int
+  createdAt      DateTime      @default(now())
+  barang         Barang        @relation(fields: [idBarang], references: [id])
+  user           User          @relation(fields: [idUser], references: [id])
+}
